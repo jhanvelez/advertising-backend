@@ -7,28 +7,24 @@ FROM node:24.17-bookworm AS base
 
 WORKDIR /app
 
-# Toolchain requerido por los modulos nativos (bcrypt, pg, tesseract.js)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-  python3 \
-  make \
-  g++ \
-  && rm -rf /var/lib/apt/lists/*
-
 COPY package*.json ./
 
 
-# ---------- Dependencias de produccion ----------
-FROM base AS prod-deps
+# ---------- Dependencias ----------
+FROM base AS deps
 
-RUN npm ci --omit=dev
+RUN npm ci
 
 
 # ---------- Build ----------
 FROM base AS builder
 
-RUN npm ci
+ENV NEXT_TELEMETRY_DISABLED=1
 
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Genera .next/standalone (server.js + node_modules minimos).
 RUN npm run build
 
 
@@ -36,16 +32,24 @@ RUN npm run build
 FROM node:24.17-bookworm-slim AS production
 
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
 WORKDIR /app
 
-COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/dist ./dist
-COPY --chown=node:node package*.json ./
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+# Migraciones y utilidades de base de datos (npm run db:migrate dentro del contenedor).
+COPY --from=builder --chown=node:node /app/database ./database
+COPY --from=builder --chown=node:node /app/scripts ./scripts
 
-# La app escribe librerias H5P en /app/h5p-libraries en tiempo de ejecucion
+# Los archivos subidos viven en el volumen montado en /app/storage.
+RUN mkdir -p /app/storage/media && chown -R node:node /app/storage
+
 USER node
 
 EXPOSE 3000
 
-CMD ["node", "dist/main.js"]
+CMD ["node", "server.js"]

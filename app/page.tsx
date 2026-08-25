@@ -1,69 +1,73 @@
-import Image from "next/image";
+const GROUPS = [
+  {
+    title: 'Autenticacion',
+    endpoints: [
+      ['POST', '/api/v1/auth/register', 'Registro de arranque (primer administrador)'],
+      ['POST', '/api/v1/auth/login', 'Inicio de sesion'],
+      ['POST', '/api/v1/auth/refresh', 'Rotacion del refresh token'],
+      ['POST', '/api/v1/auth/logout', 'Cierre de sesion'],
+      ['GET', '/api/v1/auth/me', 'Usuario autenticado'],
+    ],
+  },
+  {
+    title: 'Usuarios',
+    endpoints: [
+      ['GET', '/api/v1/users', 'Listado paginado'],
+      ['POST', '/api/v1/users', 'Alta de usuario'],
+      ['PATCH', '/api/v1/users/{id}', 'Edicion'],
+      ['DELETE', '/api/v1/users/{id}', 'Baja logica'],
+    ],
+  },
+  {
+    title: 'Campanas y contenido',
+    endpoints: [
+      ['POST', '/api/v1/media', 'Subida de imagen o video'],
+      ['GET', '/api/v1/media/{id}/content', 'Descarga / streaming'],
+      ['GET', '/api/v1/campaigns', 'Listado con filtros'],
+      ['POST', '/api/v1/campaigns', 'Crear campana'],
+      ['PATCH', '/api/v1/campaigns/{id}', 'Editar campana'],
+      ['DELETE', '/api/v1/campaigns/{id}', 'Eliminar campana'],
+      ['GET', '/api/v1/campaigns/available', 'Solo lo disponible ahora'],
+    ],
+  },
+  {
+    title: 'Reproductor (Electron)',
+    endpoints: [
+      ['GET', '/api/v1/player/playlist', 'Contenido vigente de la pantalla'],
+      ['POST', '/api/v1/player/heartbeat', 'Señal de vida de la pantalla'],
+    ],
+  },
+];
 
+/** Indice legible de la API; el backend no expone interfaz de usuario. */
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main style={{ maxWidth: 860, margin: '0 auto', padding: '3rem 1.5rem', lineHeight: 1.6 }}>
+      <h1 style={{ fontSize: '1.75rem', marginBottom: '0.25rem' }}>Advertising Backend</h1>
+      <p style={{ opacity: 0.7, marginTop: 0 }}>
+        API REST de campanas publicitarias para pantallas verticales. Documentacion completa en
+        <code style={{ margin: '0 0.35rem' }}>docs/API.md</code>.
+      </p>
+
+      {GROUPS.map((group) => (
+        <section key={group.title} style={{ marginTop: '2rem' }}>
+          <h2 style={{ fontSize: '1.05rem', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.6 }}>
+            {group.title}
+          </h2>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {group.endpoints.map(([method, path, description]) => (
+              <li
+                key={`${method} ${path}`}
+                style={{ display: 'flex', gap: '0.75rem', padding: '0.35rem 0', flexWrap: 'wrap' }}
+              >
+                <code style={{ minWidth: '4.5rem', fontWeight: 600 }}>{method}</code>
+                <code style={{ minWidth: '18rem' }}>{path}</code>
+                <span style={{ opacity: 0.7 }}>{description}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
   );
 }

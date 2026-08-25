@@ -7,8 +7,6 @@ services:
       POSTGRES_USER: user_adbertising_cabin_multitenant
       POSTGRES_PASSWORD: 'sZOmJSh/M+31OjP{b3!7'
       POSTGRES_DB: adbertising_cabin_multitenant
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -18,8 +16,6 @@ services:
     image: redis:7-alpine
     container_name: adbertising_cabin_redis
     restart: always
-    ports:
-      - "6379:6379"
     networks:
       - adbertising_cabin_net
 
@@ -32,11 +28,16 @@ services:
     init: true
     env_file:
       - .env
+    environment:
+      # Dentro de la red de Docker el host de la base es "postgres", no localhost.
+      DATABASE_URL: postgres://user_adbertising_cabin_multitenant:sZOmJSh%2FM%2B31OjP%7Bb3%217@postgres:5432/adbertising_cabin_multitenant
     depends_on:
       - postgres
       - redis
     volumes:
       - ./storage:/app/storage
+    ports:
+      - "3245:3000"
     networks:
       - adbertising_cabin_net
 
@@ -45,4 +46,4 @@ volumes:
 
 networks:
   adbertising_cabin_net:
-    external: true
+    driver: bridge
